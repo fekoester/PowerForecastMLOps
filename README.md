@@ -1,5 +1,31 @@
 # PowerForecastMLOps
 
+**A live, self-updating electricity-demand forecaster: every day GitHub Actions ingests EIA demand and Open-Meteo weather, re-validates, backtests and retrains the models, forecasts the next 24 hours for CAISO, and redeploys the dashboard.**
+
+[![CI - Forecasting Pipeline](https://github.com/fekoester/PowerForecastMLOps/actions/workflows/ci.yml/badge.svg)](https://github.com/fekoester/PowerForecastMLOps/actions/workflows/ci.yml)
+[![Live dashboard](https://img.shields.io/badge/dashboard-live-2ea44f.svg)](https://fekoester.github.io/PowerForecastMLOps/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](.github/workflows/ci.yml)
+[![LightGBM](https://img.shields.io/badge/model-LightGBM-9cf.svg)](https://lightgbm.readthedocs.io/)
+
+![Two weeks of realized CAISO demand, the out-of-sample prediction for the latest day and the next-24h forecast with 80 % and 95 % bands](docs/media/hero.png)
+
+*One daily CI run (data up to 2026-11-23): two weeks of realized hourly CAISO demand, the production model's out-of-sample prediction for the latest known 24 h, and the next-24 h forecast from weather forecasts, with 80 % / 95 % prediction intervals. `python docs/make_hero.py docs/media/hero_snapshot.json docs/media/hero.png` redraws it.*
+
+**Walk-forward MAE 1,282 (MAPE 4.1 %), 25 % better than the best fair baseline** (CI configuration, run of 2026-11-11; see [Current result](#current-result)).
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"
+make test      # unit tests + an offline end-to-end run on synthetic data
+export EIA_API_KEY=...   # free key from https://www.eia.gov/opendata/
+make run-all   # ingest -> validate -> features -> backtest -> train -> predict -> forecast -> monitor
+xdg-open reports/monitoring/latest_report.html
+```
+
+## Overview
+
 Live electricity-demand forecasting platform using public EIA demand data and Open-Meteo weather data.
 
 This project demonstrates an end-to-end production-style machine learning workflow for time-series forecasting: automated data ingestion, validation, forecast-safe feature engineering, walk-forward backtesting, model comparison, batch prediction, true next-24h forecasting, monitoring, CI/CD, and GitHub Pages deployment.
@@ -648,4 +674,14 @@ Potential next improvements:
 The purpose of this project is to demonstrate practical ML platform and forecasting engineering beyond notebook-based modeling.
 
 It focuses on reproducibility, validation, backtesting discipline, monitoring, automation, and deployment — the pieces needed to turn a forecasting model into an operational ML workflow.
+
+## Related projects
+
+- [QuantCryptoKaggle](https://github.com/fekoester/QuantCryptoKaggle): walk-forward crypto return forecasting (ridge and a global MLP) for Kaggle's G-Research competition.
+- [EchoMario](https://github.com/fekoester/EchoMario) and [AERes](https://github.com/fekoester/AERes): echo state networks, the reservoir models also used as a candidate here.
+- [gfx1010-tuned-rocblas](https://github.com/fekoester/gfx1010-tuned-rocblas): tuned rocBLAS kernels that speed up PyTorch training on RDNA1 GPUs.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE).
 
